@@ -13,7 +13,7 @@ def render_progressbar(total, iteration, prefix='', suffix='', length=30, fill='
     return '{0} |{1}| {2}% {3}'.format(prefix, pbar, percent, suffix)
 
 
-def notify_progress(secs_left, chat_id, message_id, total_seconds):
+def notify_progress(secs_left, chat_id, message_id, total_seconds, bot):
     passed_seconds = total_seconds - secs_left
     bar = render_progressbar(total_seconds, passed_seconds)
     
@@ -25,19 +25,28 @@ def notify_progress(secs_left, chat_id, message_id, total_seconds):
     bot.update_message(chat_id, message_id, text)
 
 
-def start_timer(chat_id, text):
+def start_timer(chat_id, text, bot):
     seconds = parse(text)
     message_id = bot.send_message(chat_id, "Таймер запущен...")
-    bot.create_countdown(seconds, notify_progress, chat_id=chat_id, message_id=message_id, total_seconds=seconds)
+    bot.create_countdown(
+        seconds, 
+        notify_progress, 
+        chat_id=chat_id, 
+        message_id=message_id, 
+        total_seconds=seconds, 
+        bot=bot
+    )
 
 
 def main():
-    global bot
     load_dotenv()
     token = os.getenv("TG_TOKEN")
     bot = ptbot.Bot(token)
     
-    bot.reply_on_message(start_timer)
+    def handle_message(chat_id, text):
+        start_timer(chat_id, text, bot)
+        
+    bot.reply_on_message(handle_message)
     bot.run_bot()
 
 
