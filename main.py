@@ -38,15 +38,17 @@ def start_timer(chat_id, text, bot):
     )
 
 
+def handle_message(chat_id, text, bot):
+    start_timer(chat_id, text, bot)
+
 def main():
     load_dotenv()
     token = os.getenv("TG_TOKEN")
     bot = ptbot.Bot(token)
     
-    def handle_message(chat_id, text):
-        start_timer(chat_id, text, bot)
+    
         
-    bot.reply_on_message(handle_message)
+    bot.reply_on_message(lambda chat_id, text: handle_message(chat_id, text, bot))
     bot.run_bot()
 
 
